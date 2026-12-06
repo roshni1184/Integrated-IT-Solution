@@ -1,4 +1,6 @@
 import Enquiry from '../models/Enquiry.js'
+import Customer from '../models/Customer.js'
+import ServiceRequest from '../models/ServiceRequest.js'
 import User from '../models/User.js'
 import { notifyNewEnquiry } from '../services/email.js'
 import { createEnquiryRecord } from '../services/enquiryRecord.js'
@@ -41,6 +43,19 @@ export const updateEnquiry = asyncHandler(async (req, res) => {
   const item = await Enquiry.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true, runValidators: true }).populate('assignedTo', 'name email')
   if (!item) return res.status(404).json({ message: 'Enquiry not found.' })
   res.json({ item })
+})
+export const deleteEnquiry = asyncHandler(async (req, res) => {
+  const item = await Enquiry.findById(req.params.id)
+  if (!item) return res.status(404).json({ message: 'Enquiry not found.' })
+  await Promise.all([
+    ServiceRequest.deleteMany({ enquiry: item._id }),
+    Enquiry.deleteOne({ _id: item._id }),
+  ])
+  if (item.email) {
+    const stillReferenced = await Enquiry.exists({ email: item.email })
+    if (!stillReferenced) await Customer.deleteOne({ email: item.email })
+  }
+  res.json({ message: 'Enquiry deleted.' })
 })
 export const addEnquiryNote = asyncHandler(async (req, res) => {
   const item = await Enquiry.findByIdAndUpdate(req.params.id, { $push: { notes: { text: req.body.text, author: req.user.id } } }, { new: true, runValidators: true }).populate('notes.author', 'name email')

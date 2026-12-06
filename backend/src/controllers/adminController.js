@@ -15,6 +15,17 @@ export const listCustomers = asyncHandler(async (req, res) => {
   res.json({ items, pagination: { page, limit, total, pages: Math.ceil(total / limit) } })
 })
 export const createCustomer = asyncHandler(async (req, res) => res.status(201).json({ item: await Customer.create(req.body) }))
+export const updateCustomer = asyncHandler(async (req, res) => {
+  const item = await Customer.findByIdAndUpdate(req.params.id, { $set: req.body }, { new: true, runValidators: true })
+  if (!item) return res.status(404).json({ message: 'Customer not found.' })
+  res.json({ item })
+})
+export const deleteCustomer = asyncHandler(async (req, res) => {
+  const item = await Customer.findByIdAndDelete(req.params.id)
+  if (!item) return res.status(404).json({ message: 'Customer not found.' })
+  await ServiceRequest.updateMany({ customer: item._id }, { $set: { customer: null } })
+  res.json({ message: 'Customer deleted.' })
+})
 export const getCustomer = asyncHandler(async (req, res) => {
   const item = await Customer.findById(req.params.id).lean()
   if (!item) return res.status(404).json({ message: 'Customer not found.' })

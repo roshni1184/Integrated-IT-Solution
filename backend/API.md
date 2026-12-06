@@ -53,7 +53,8 @@ Returns the authenticated user's minimal profile.
 - `GET /enquiries/export.csv`: exports up to 10,000 matching rows with the same filters, including source and quote requirements.
 - `POST /enquiries/manual`: admin-only; accepts the public enquiry body and creates linked customer/service-request records when rental or purchase details are supplied.
 - `GET /enquiries/:id`: full enquiry and notes.
-- `PATCH /enquiries/:id`: update `status`, `followUpAt` (ISO date or null), and/or `assignedTo` (active user ID or null). Assignments to missing or inactive users are rejected.
+- `PATCH /enquiries/:id`: update lead contact/service/message details, `status`, `followUpAt` (ISO date or null), and/or `assignedTo` (active user ID or null). Assignments to missing or inactive users are rejected.
+- `DELETE /enquiries/:id`: admin-only; deletes the enquiry and its linked service requests. Removes the customer record only when no other enquiry references that email.
 - `POST /enquiries/:id/notes`: `{ "text": "Followed up by email" }`.
 
 ## Admin endpoints
@@ -61,6 +62,8 @@ Returns the authenticated user's minimal profile.
 - `GET /dashboard/analytics`: status totals, totals by service, daily enquiry counts, monthly counts, and up to eight upcoming or overdue follow-ups.
 - `GET /dashboard/customers`: paginated list with optional `search` (max 120 characters); invalid or unknown query parameters return `400`.
 - `POST /dashboard/customers`: create a customer with `name` and optional `email`, `phone`, `company`, `notes`.
+- `PATCH /dashboard/customers/:id`: update a customer record.
+- `DELETE /dashboard/customers/:id`: delete a customer record and unlink its service requests; enquiries remain.
 - `GET /dashboard/customers/:id`: return a customer with up to 100 related enquiries and service requests.
 - `GET /dashboard/service-requests`: paginated requests with optional `status` and `requestType` filters (`rental`, `purchase`, `sale_trade_in`, or `service`); invalid or unknown query parameters return `400`. Enquiries with the `Sale / trade-in` preference are saved as `sale_trade_in` requests.
 - `PATCH /dashboard/service-requests/:id`: change `status` to `new`, `reviewing`, `fulfilled`, or `cancelled`.
